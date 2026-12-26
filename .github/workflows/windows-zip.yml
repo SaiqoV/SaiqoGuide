@@ -1,0 +1,124 @@
+name: Windows ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - VERSION
+      - .github/workflows/windows-zip.yml
+      - Quellcode/**
+      - scripts/**
+      - tests/**
+      - SaiqoGuide-Update.cmd
+      - Anleitung.txt
+      - CHANGELOG.md
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-zip-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: Quellcode/go.mod
+          cache: false
+      - name: Test, cross-compile and verify the ZIP
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag ]]; then
+            python3 scripts/build.py --tag "$GITHUB_REF_NAME"
+          else
+            python3 scripts/build.py
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-x64-${{ steps.package.outputs.version }}
+          path: |
+            dist/SaiqoGuide-${{ steps.package.outputs.version }}-Windows.zip
+            dist/SaiqoGuide-${{ steps.package.outputs.version }}-Windows.zip.sha256
+          if-no-files-found: error
+          compression-level: 0
+
+  windows-test:
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-x64-${{ needs.build.outputs.version }}
+          path: dist
+      - name: Verify the downloaded ZIP and run the Windows helper offline
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = "dist/SaiqoGuide-$env:VERSION-Windows.zip"
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($hash -ne ((Get-Content "$zip.sha256" -Raw) -split ' ')[0]) {
+            throw 'SHA-256 mismatch'
+          }
+          Expand-Archive -LiteralPath $zip -DestinationPath unpacked
+          $app = Resolve-Path 'unpacked/SaiqoGuide'
+          foreach ($item in 'SaiqoGuide-Update.cmd','Quellcode/Update.js','SaiqoGuide-PvP.exe') {
+            if (!(Test-Path (Join-Path $app $item) -PathType Leaf)) { throw "Missing $item" }
+          }
+          # Reject an invalid addon before any network fetch. Check that the helper leaves it intact.
+          $fixture = New-Item -ItemType Directory -Path 'invalid addon'
+          $file = Join-Path $fixture.FullName 'GuideData.lua'
+          Set-Content $file -Value 'unchanged' -NoNewline
+          $exe = Join-Path $app 'SaiqoGuide-PvP.exe'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $result = & $exe $fixture.FullName
+          $status = $LASTEXITCODE
+          if ($status -ne 1 -or ($result -join ' ') -notmatch 'Kein Update: Ordner nicht gefunden') {
+            throw "Unexpected helper result ($status) $result"
+          }
+          if ((Get-Content $file -Raw) -cne 'unchanged') { throw 'Fixture changed' }
+          Write-Host "Verified Windows x64 helper and SHA-256 $hash"
+          exit 0
+
+  draft:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [build, windows-test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-x64-${{ needs.build.outputs.version }}
+          path: dist
+      - name: Attach the verified files to a new draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd dist
+          zip="SaiqoGuide-${VERSION}-Windows.zip"
+          [[ "$GITHUB_REF_NAME" == "v$VERSION" ]]
+          sha256sum --check "$zip.sha256"
+          gh release create "$GITHUB_REF_NAME" "$zip" "$zip.sha256" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "SaiqoGuide $VERSION" \
+            --notes "Windows x64. Extract $zip and run SaiqoGuide-Update.cmd. Requires SaiqoPvP and Windows Script Host. Unsigned build."

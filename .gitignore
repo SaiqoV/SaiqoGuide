@@ -1,0 +1,10 @@
+/dist/
+*.exe
+*.zip
+*.zip.sha256
+*.tmp
+*.bak
+__pycache__/
+.venv/
+.DS_Store
+Thumbs.db

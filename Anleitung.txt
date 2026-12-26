@@ -1,0 +1,29 @@
+SAIQOGUIDE 4.9.1 | Windows x64 | WoW Forever | Stufe 60
+
+1. Installiere Saiqo PvP 4.9.1 und beende WoW.
+2. Entpacke die Windows-ZIP separat. Lass alle Dateien zusammen.
+3. Starte SaiqoGuide-Update.cmd per Doppelklick.
+   Falls nötig, ziehe den Ordner SaiqoPvP oder AddOns in das Fenster
+   und drücke Enter. Du kannst SaiqoPvP auch direkt auf die CMD ziehen.
+4. Prüfe die Meldungen für PvP und PvE. Starte WoW oder gib /reload ein.
+   Mit /saiqo talente vergleichst du die Vorlagen mit deiner Skillung.
+
+Der Starter prüft sechs PvP- und drei PvE-Vorlagen für Meucheln, Kampf
+und Täuschung. Er vergleicht die PvP-Talentlinks mit der Verteilung der
+51 Punkte und den erfassten Fähigkeiten. Du vergibst Talentpunkte selbst.
+
+PvP und PvE werden separat geprüft. Bei ungültigen Guide-Daten bleibt
+der bisherige Stand des betroffenen Modus erhalten. Bei einem Fehler
+beim Zurückschreiben beachte den im Fenster genannten Sicherungspfad.
+
+Nur GuideData.lua und PvEData.lua im Addon sind Updateziele. Für die
+Kampfhinweise und die Oberfläche installierst du das Addon separat.
+Benötigt werden Windows Script Host und Internet. Der Build erstellt den
+unsignierten PvP-Helfer aus dem beiliegenden Go-Quellcode. Starte für
+die vollständige Prüfung immer die CMD-Datei.
+
+Tests mit simulierten Windows-Diensten und dem Talentplaner 4.9.1.
+Der Live-Abruf unter Windows wurde noch nicht getestet.
+
+https://foreverbattlegrounds.com/classes/rogue/
+https://www.wofwforever.com/en/guides/wow-forever-rogue-level-60-talents/
