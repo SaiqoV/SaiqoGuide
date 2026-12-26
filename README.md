@@ -2,6 +2,8 @@
 
 Windows x64 companion for **SaiqoPvP** on WoW Forever. Refresh level 60 Rogue talent templates for Assassination, Combat and Subtlety. The updater displays German prompts and leaves talent allocation and combat decisions to the player.
 
+[Download the latest Windows x64 ZIP](https://github.com/SaiqoV/SaiqoGuide/releases/latest/download/SaiqoGuide-Windows.zip) · [SHA-256](https://github.com/SaiqoV/SaiqoGuide/releases/latest/download/SaiqoGuide-Windows.zip.sha256)
+
 ## Install on Windows
 
 1. Install the matching SaiqoPvP addon and close WoW. The source in this repository targets **SaiqoPvP 4.9.1**.
@@ -13,7 +15,7 @@ Windows x64 companion for **SaiqoPvP** on WoW Forever. Refresh level 60 Rogue ta
 You need Windows Script Host, internet access and write access to the addon folder. No Go, Node.js or Python installation is needed to run the Windows package. The executable is unsigned. When a checksum is supplied, use PowerShell in your download folder and compare the result with the value in the matching `.sha256` file.
 
 ```powershell
-Get-FileHash .\SaiqoGuide-4.9.1-Windows.zip -Algorithm SHA256
+Get-FileHash .\SaiqoGuide-Windows.zip -Algorithm SHA256
 ```
 
 ## What changes
@@ -53,6 +55,12 @@ The package contains the CMD launcher, freshly compiled helper, instructions, ch
 | Push a new stable tag such as `v4.9.1` | Build using the tag, upload the artifact and attach the ZIP and checksum to a new **draft** release. |
 
 The manual artifact is a wrapper containing both files. Extract it once to get the distributable ZIP. The build job has read access. Only the draft job requests `contents: write` through the built-in GitHub token. No personal token is required. If a repository policy blocks drafts, the build artifact remains available.
+
+### Permanent download link
+
+Use the download link at the top of this page for CurseForge. Drafts include the same tested ZIP under both its versioned filename and `SaiqoGuide-Windows.zip`, each with its own checksum file. Publishing a new release as **Latest** switches the link. Branch builds and drafts leave the public download unchanged.
+
+If you publish outside this workflow, include the same fixed filenames in the new release before marking it as Latest.
 
 ### Cut a version
 

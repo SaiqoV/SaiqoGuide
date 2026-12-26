@@ -118,7 +118,11 @@ jobs:
           zip="SaiqoGuide-${VERSION}-Windows.zip"
           [[ "$GITHUB_REF_NAME" == "v$VERSION" ]]
           sha256sum --check "$zip.sha256"
-          gh release create "$GITHUB_REF_NAME" "$zip" "$zip.sha256" \
+          fixed=SaiqoGuide-Windows.zip
+          cp "$zip" "$fixed"
+          cmp "$zip" "$fixed"
+          sha256sum "$fixed" > "$fixed.sha256"
+          gh release create "$GITHUB_REF_NAME" "$zip" "$zip.sha256" "$fixed" "$fixed.sha256" \
             --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
             --title "SaiqoGuide $VERSION" \
             --notes "Windows x64. Extract $zip and run SaiqoGuide-Update.cmd. Requires SaiqoPvP and Windows Script Host. Unsigned build."
